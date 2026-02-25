@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { MdOutlineModeEditOutline } from "react-icons/md";
 import { AiFillDelete } from "react-icons/ai";
+import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import "./App.css";
-
 
 function App() {
   const [input, setInput] = useState("");
   const [tasks, setTasks] = useState([]);
+  const [Isedit, setIsedit] = useState(false);
   const [editId, setEditId] = useState(null);
 
   function addtask(e) {
@@ -38,6 +39,18 @@ function App() {
     });
     setInput(edit.task);
     setEditId(idtoedit);
+    setIsedit(true);
+  }
+  function Checktask(idtocheck) {
+    setTasks(
+      tasks.map((obj) => {
+        return obj.id == idtocheck
+          ? { ...obj, Complete: obj.Complete ? false : true }
+          : obj;
+      }),
+    );
+
+    setIsedit(false);
   }
   return (
     <form onSubmit={addtask}>
@@ -48,16 +61,26 @@ function App() {
         value={input}
         onChange={(e) => setInput(e.target.value)}
       />
-      <button type="submit">Add task</button>
+      <button onClick={addtask} type="submit">
+        {!Isedit ? "add task" : "Edit task"}
+      </button>
 
       <ul>
         {" "}
         {tasks.map((obj) => {
           return (
-            <li key={obj.id}>
+            <li
+              key={obj.id}
+              style={
+                obj.Complete
+                  ? { opacity: 0.5, textDecoration: "line-Through" }
+                  : { opacity: 1, textDecoration: "none" }
+              }
+            >
               {obj.task}
               <AiFillDelete onClick={() => deletetask(obj.id)} />{" "}
               <MdOutlineModeEditOutline onClick={() => editTask(obj.id)} />
+              <IoMdCheckmarkCircleOutline onClick={() => Checktask(obj.id)} />
             </li>
           );
         })}
